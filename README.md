@@ -1,33 +1,24 @@
 # AI Coding Agent
 
-A command-line agent that works on the files of one directory. It sends your
-request to a language model together with four tools, runs the tools the model
-calls, returns the results, and repeats until the model gives a final answer
-or a limit stops the run.
+**The tool-calling loop underneath coding agents, small enough to read in one sitting.** Give it a task and a folder. It reads the code, edits files, runs them, looks at the output and carries on until it has an answer.
 
-It runs on **Claude**, through the official Anthropic SDK, or on any model
-served by **OpenRouter**, through the OpenAI SDK. The agent loop and the tools
-are the same for both.
-
-This repository started as a guided course project and was then extended. The
-section [Project origin and what was added](#project-origin-and-what-was-added)
-says exactly which parts are which.
-
-## Overview
+[![CI](https://github.com/Baraa-Rj/ai-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Baraa-Rj/ai-agent/actions/workflows/ci.yml)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Tests: 119, offline](https://img.shields.io/badge/tests-119%20offline-2ea44f)
+![Providers: Claude and OpenRouter](https://img.shields.io/badge/providers-Claude%20%7C%20OpenRouter-6f42c1)
 
 ```bash
 uv run main.py "the tests in tests.py fail, find out why and fix it" --provider anthropic
 ```
 
-The model can list directories, read files, write files and run Python files
-inside the working directory (by default the sample project in `calculator/`).
-A typical run lists the project, reads the relevant source, writes a corrected
-file, runs the program or its tests to check the change, and then reports what
-it did.
+- **No agent framework.** The loop, the tool registry and the provider translation are plain Python you can step through.
+- **Two model APIs, one loop.** Claude through the Anthropic Messages API, and any OpenRouter model through the OpenAI SDK, behind an interface with two methods.
+- **Bad tool calls don't end the run.** Broken JSON, missing arguments, unknown tools and paths outside the folder go back to the model as errors it can correct.
+- **Tested against the real SDKs.** 119 tests drive both providers through a mock HTTP transport, so they check the exact request bodies without a key or a network.
 
-It is a small, readable implementation of the tool-calling loop that coding
-agents are built on. It is not a sandbox and not a product: see
-[Safety and limitations](#safety-and-limitations).
+It is a learning-sized implementation, not a sandbox and not a product: see [Safety and limitations](#safety-and-limitations). It started as a guided course project, and [Project origin](#project-origin-and-what-was-added) says exactly which parts are which.
+
+**Contents:** [Architecture](#architecture) · [Tools](#tools) · [Providers](#supported-providers-and-models) · [Setup](#setup) · [Usage](#usage) · [Tests](#tests) · [Safety](#safety-and-limitations) · [Origin](#project-origin-and-what-was-added)
 
 ## Architecture
 
